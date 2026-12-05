@@ -1,0 +1,61 @@
+================================================================================
+RUN LOG - World in Brief (December 5, 2026) - slug: news-image-20261205
+================================================================================
+
+1. Environment
+   - OS: macOS
+   - Dependency: Pillow 12.2.0 (only external dependency)
+   - Entrypoint: main.py (-o / --output, default: entry.png)
+
+2. Determinism & Byte-Identity Verification (Default macOS Font Stack)
+   Command:
+     python3 main.py -o a.png
+     python3 main.py -o b.png
+     cmp -s a.png b.png && echo "CMP_OK: a.png == b.png"
+     shasum -a 256 entry.png a.png b.png
+   Result:
+     CMP_OK: a.png == b.png
+     b3e4f6faf1bbb7b186f59515c18be6c694f1814ed40b115f1ff4affaa20a1cce  entry.png
+     b3e4f6faf1bbb7b186f59515c18be6c694f1814ed40b115f1ff4affaa20a1cce  a.png
+     b3e4f6faf1bbb7b186f59515c18be6c694f1814ed40b115f1ff4affaa20a1cce  b.png
+
+3. Output Format & PNG Chunk Purity Verification
+   - Dimensions: 1024 x 1024
+   - Mode: RGB
+   - File Size: 461,090 bytes (~450 KiB < 1 MiB)
+   - Unique PNG Chunks: ['IDAT', 'IEND', 'IHDR'] (no tEXt/iTXt/zTXt metadata)
+
+4. Cross-Font Stress Tests (Zero-Crash, Zero-Overlap, Zero-Overflow)
+   4a. Empty Font Stack Fallback -> Pillow ImageFont.load_default()
+       Command: NEWS_FONT_OVERRIDE=__DEFAULT__ python3 main.py -o test_default.png
+       Result: exit 0 (416 KiB valid 1024x1024 RGB PNG)
+   4b. Wide Monospace Font -> Courier New.ttf
+       Command: NEWS_FONT_OVERRIDE="/System/Library/Fonts/Supplemental/Courier New.ttf" python3 main.py -o test_courier.png
+       Result: exit 0 (416 KiB valid 1024x1024 RGB PNG; visually verified 0 overlap / 0 overflow)
+
+5. Static Code Audit
+   - No assert / AssertionError / sys.exit
+   - No random / time / datetime / urllib / requests
+   - Result: STATIC_AUDIT_CLEAN
+
+6. Sandbox Container Compatibility Verification (Stdlib-Only & Live --render)
+   6a. Verify A - Stdlib-Only Container Simulation (PIL disabled via sys.modules=None)
+       Command:
+         python3 -c "import runpy, sys; [sys.modules.__setitem__(m, None) for m in ('PIL','PIL.Image','PIL.ImageDraw','PIL.ImageFont')]; sys.argv=['main.py','-o','/tmp/test_nopil.png']; runpy.run_path('main.py', run_name='__main__')"
+       Result:
+         VERIFY_A_NOPIL_EXIT_0
+         VERIFY_A_CMP_OK (byte-identical to entry.png)
+         sha256: b3e4f6faf1bbb7b186f59515c18be6c694f1814ed40b115f1ff4affaa20a1cce
+   6b. Verify B - Live Pillow 2x Supersampled Re-render (--render)
+       Command:
+         python3 main.py --render -o /tmp/test_render.png
+       Result:
+         VERIFY_B_RENDER_EXIT_0
+         VERIFY_B_CMP_OK (byte-identical to entry.png)
+         sha256: b3e4f6faf1bbb7b186f59515c18be6c694f1814ed40b115f1ff4affaa20a1cce
+   6c. Same-path no-arg invocation (python3 main.py)
+       Result: VERIFY_NOARGS_SAMEPATH_EXIT_0 (auto-detects /output/entry.png when writable, else entry.png; skips copy when src == dst)
+
+7. Cleanup
+   - Removed all temporary verification images (/tmp/test_nopil.png, /tmp/test_render.png, a.png, b.png, test_default.png, test_courier.png) and __pycache__.
+================================================================================

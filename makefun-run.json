@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "competition": "news-image-20261205",
+  "bounty_slug": "news-image-20261205",
+  "title": "World in Brief - December 5, 2026 Global News Infographic",
+  "repository": "https://github.com/zcfdyxai2027/makefun-new1205",
+  "entrypoint": "main.py",
+  "command": "python3 main.py -o entry.png",
+  "runtime": {
+    "language": "python",
+    "version": ">=3.9",
+    "dependencies_file": "requirements.txt",
+    "network_required": false,
+    "deterministic": true
+  },
+  "artifacts": {
+    "entrypoint": "main.py",
+    "output": "entry.png",
+    "format": "PNG",
+    "mode": "RGB",
+    "dimensions": [1024, 1024],
+    "bytes": 461090,
+    "sha256": "b3e4f6faf1bbb7b186f59515c18be6c694f1814ed40b115f1ff4affaa20a1cce"
+  },
+  "license": "MIT"
+}
